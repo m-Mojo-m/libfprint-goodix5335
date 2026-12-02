@@ -1,0 +1,77 @@
+diff --git a/libfprint/meson.build b/libfprint/meson.build
+index ae0f6e2..4eb953f 100644
+--- a/libfprint/meson.build
++++ b/libfprint/meson.build
+@@ -153,6 +153,12 @@ driver_sources = {
+         [ 'drivers/realtek/realtek.c' ],
+     'focaltech_moc' :
+         [ 'drivers/focaltech_moc/focaltech_moc.c' ],
++    'goodix5335' : [
++        'drivers/goodix5335/goodix5335.c',
++        'drivers/goodix5335/goodix5335-proto.c',
++        'drivers/goodix5335/goodix5335-crypto.c',
++        'drivers/goodix5335/goodix5335-device.c',
++    ],
+ }
+ 
+ helper_sources = {
+@@ -268,11 +274,27 @@ libfprint_private = static_library('fprint-private',
+     link_with: libnbis,
+     install: false)
+ 
++opencv_dep = declare_dependency(
++    include_directories: include_directories('/usr/include/opencv4'),
++    dependencies: [
++        cc.find_library('opencv_core'),
++        cc.find_library('opencv_features2d'),
++        cc.find_library('opencv_flann'),
++        cc.find_library('opencv_imgproc'),
++    ],
++)
++
++libsigfm = static_library('sigfm',
++    'drivers/sigfm/sigfm.cpp',
++    dependencies: [opencv_dep],
++    cpp_args: ['-std=c++17'],
++    install: false)
++
+ libfprint_drivers = static_library('fprint-drivers',
+     sources: drivers_sources,
+     c_args: drivers_cflags,
+     dependencies: deps,
+-    link_with: libfprint_private,
++    link_with: [libfprint_private, libsigfm],
+     install: false)
+ 
+ mapfile = files('libfprint.ver')[0]
+@@ -292,8 +314,8 @@ libfprint = shared_library(versioned_libname.split('lib')[1],
+     version: libversion,
+     link_args : vflag,
+     link_depends : mapfile,
+-    link_with: [libfprint_drivers, libfprint_private],
+-    dependencies: deps,
++    link_with: [libfprint_drivers, libfprint_private, libsigfm],
++    dependencies: deps + [opencv_dep],
+     install: true)
+ 
+ libfprint_dep = declare_dependency(link_with: libfprint,
+diff --git a/meson.build b/meson.build
+index 14fb11f..64649aa 100644
+--- a/meson.build
++++ b/meson.build
+@@ -140,6 +140,7 @@ default_drivers = [
+     'upeksonly',
+     'upekts',
+     'goodixmoc',
++    'goodix5335',
+     'nb1010',
+     'fpcmoc',
+     'realtek',
+@@ -210,6 +211,7 @@ driver_helper_mapping = {
+     'aes3500' : [ 'aeslib', 'aes3k' ],
+     'aes4000' : [ 'aeslib', 'aes3k' ],
+     'uru4000' : [ 'openssl' ],
++    'goodix5335' : [ 'openssl' ],
+     'elanspi' : [ 'udev' ],
+     'virtual_image'          : [ 'virtual' ],
+     'virtual_device'         : [ 'virtual' ],
