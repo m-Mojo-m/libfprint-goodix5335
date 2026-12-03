@@ -7,7 +7,7 @@ Tested on Ubuntu with fprintd; enrol, verify and PAM (sudo, su, screen lock) wor
 ## Status
 
 - Working: GTLS handshake, encrypted image capture, enrol (8 samples), verify
-- Not implemented: `identify` (stub reports no match)
+- Known bug: `identify` is not implemented. Enrol only ONE finger for now: with two or more enrolled, sudo and the lock screen hang until they time out (your password still works as fallback)
 - Accuracy is limited by the small 80x88px sensor: expect roughly 30-40% false
   rejects on off-centre placements (retry usually succeeds), and adjacent
   fingers are not reliably told apart
